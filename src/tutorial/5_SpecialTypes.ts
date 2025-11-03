@@ -85,4 +85,106 @@ function processValue(value: unknown) {
  * - 판별된 유니언 내의 전체 포괄성 검사 사용때.
  */
 
+// never의 동작 예제
+
+// 1. never를 반환하는 함수
+function throwError(message: string): never {
+    throw new Error(message);
+}
+
+// 2. 판별된 유니언을 통한 전체 포괄성 검사
+type Circle = {
+    kind: 'circle',
+    radius: number,
+}
+type Square = {
+    kind: 'square',
+    sideLength: number,
+}
+type Triangle = {
+    kind: 'triangle',
+    base: number,
+    height: number,
+}
+type Shape = Circle | Square | Triangle;
+
+function getArea(shape: Shape) : number {
+    switch (shape.kind) {
+        case 'circle':
+            return Math.PI * shape.radius ** 2;
+        case 'square':
+            return shape.sideLength ** 2;
+        // 5. 누락된 Triangle 케이스 추가
+        case 'triangle':
+            return 0.5 * shape.base * shape.height; 
+        default:
+            // 모든 케이스를 처리했으므로, 
+            // 새로운 타입이 추가될 경우에만 여기서 컴파일 오류가 발생합니다.
+            const _exhaustiveCheck: never = shape;
+            return _exhaustiveCheck;
+    }
+}
+
+// 3. 일반적인 never type
+//let x : never = true; // boolean은 never가 될 수 없음
+/**
+ * never를 사용 해야 할 때 :
+ * - 값을 반환하지 않는 함수
+ * - 아무것도 일치하지 않는 type guard
+ * - switch 문에서 철저한 타입 검사시
+ * - 일반적인 타입이 정확히 불가능한 경우를 가리킬 시
+ */
+
 // 타입 undefined & null
+/**
+ * string과 number 같이 타입스크립트에서 undefined와 null이 각자의 타입을 나타냄
+ * 다른 타입들처럼 기본적으로 할당 가능하나 타입스크립트에 의해 엄격한 null 체크로 변함
+ * 
+ * undefined와 null의 핵심점
+ * - undefined는 변수가 선언되었으나 값이 할당 되지 않음을 의미
+ * - null은 어떤 객체나 값도 할당되지 않았음을 명시적으로 표현
+ * - 타입스크립트에서 각각 본인의 타입으로 표현됨
+ * - strictNullChecks 활성화시, 명시적으로 이 값들을 다뤄야 함
+ */
+
+// 일반적인 사용
+let y : undefined = undefined;
+let z : null = null;
+
+// 조건부 매개변수나 속성
+// 조건부 매개변수 ( 묵시적으로 `string | undefined`)
+function greet(name? : string) {
+    return `Hello, ${name || 'stranger'}`;
+}
+
+// 인터페이스에서 조건부 속성
+interface User {
+    name: string;
+    age?: number; // `number | undefined`와 같음
+}
+
+// null 병합과 옵셔널 체이닝
+// null 병합 (??) - null이나 undefined이면 default로 사용
+const input = null;
+const value = input ?? 'default';
+
+// 옵셔널 체이닝 (?.) - 중첩된 속성에 안전하게 접근
+const user = { 
+    name : 'Alice',
+    address : {
+        street : 323,
+    }
+};
+
+const street = user?.address?.street;
+
+// 중요 : tsconfig.file에 strictNullChecks를 활성화 해야 해당 타입들이 유용함
+// any와 마찬가지로 null과 undefined는 자기자신만 할당 가능함
+// strict null check를 활성화 하려면 tsconfig.json을 아래와 같이 변경
+/**
+ * {
+ *  "compilerOptions" : {
+ *     "strictNullChecks" : true,
+ *  }
+ * }
+ */
